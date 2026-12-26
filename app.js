@@ -1,4 +1,4 @@
-const VERSI='261226-325d';
+const VERSI='261226-c32a';
 'use strict';
 /* ---------- alat ---------- */
 const HAD={H:'Hadir',I:'Izin',S:'Sakit'},ORG={k:'Ketua unit',p:'Pembantu kebun'};
