@@ -1,4 +1,4 @@
-const VERSI='261226-37ed';
+const VERSI='261226-3b57';
 'use strict';
 /* ---------- alat ---------- */
 const HAD={H:'Hadir',I:'Izin',S:'Sakit'},ORG={k:'Ketua unit',p:'Pembantu kebun'};
@@ -184,18 +184,18 @@ function tren(){const s=$('tren');if(!s)return;const h=hitung(act(),months()),d=
  for(let n=lo;n<=hi;n+=st)g+=`<path d="M44 ${Y(n)}H${W-8}" stroke="${n?'#e3eae1':'#8d9a90'}"/><text x="38" y="${Y(n)+4}" text-anchor="end">${n} jt</text>`;
  const pt=v.map((n,i)=>X(i)+' '+Y(n)).join('L');g+=`<path d="M${X(0)} ${Y(0)}L${pt}L${X(v.length-1)} ${Y(0)}z" fill="#4a9b45" opacity=".18"/><path d="M${pt}" fill="none" stroke="#1f7a2c" stroke-width="3"/>`+v.map((n,i)=>`<circle cx="${X(i)}" cy="${Y(n)}" r="5" fill="#fff" stroke="#1f7a2c" stroke-width="3"/><text x="${X(i)}" y="${H-6}" text-anchor="middle">${bln(d[i].m).slice(0,3)}</text>`).join('');s.innerHTML=g}
 const INDUK={laba:'laporan',ljual:'laporan',lpupuk:'laporan',lkebun:'laporan',lbank:'laporan',uh:'home',desa:'uang',lpanen:'laporan',lbeban:'laporan',labsen:'laporan',ekspor:'laporan'};
-function draw(keep){const a=$('app');if(!sesi){a.innerHTML=login();return}
+function draw(keep){const a=$('app');if(!sesi){a.innerHTML=login();langkah();return}
  const r=ui.role,u=ui[r],y=keep?a.querySelector('.scr')?.scrollTop:0,v=INDUK[u.v]||u.v,bt=BAWAH[r],cb=bt.some(x=>x[0]===v)?v:FORM[u.v]||u.v==='uh'?'home':'menu';
  a.innerHTML=`<aside class="side"><img src="${LOGO}" alt="BUMDes Mandiri Sijuk">${menu(r).map(m=>`<button data-go="${m[0]}" ${m[0]===v?'aria-current="page"':''}>${ic(m[1])}${m[2]}</button>`).join('')}${bawah('')}</aside><div class="page"><main class="scr">${bukit()}<div class="in">${view(u.v)(u.f??={})}</div></main><nav class="bt">${bt.map(m=>`<button data-go="${m[0]}" ${m[0]===cb?'aria-current="page"':''}>${ic(m[1])}${m[2]}</button>`).join('')}</nav></div>`;
- a.querySelector('.scr').scrollTop=y||0;tren()}
+ a.querySelector('.scr').scrollTop=y||0;tren();langkah()}
 // Perbarui layar tanpa mengganggu orang yang sedang mengisi
 function segar(){if(!sesi||!db)return;const u=ui[ui.role];if(FORM[u.v]||document.querySelector('.sheet')||/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)||sibukPdf)return garis();draw(1)}
 function masukUlang(){sheet(`<h2>Masuk lagi</h2><p>Masuk dengan akun yang sama. Catatan yang belum terkirim tetap aman.</p><form data-login class="st">${isiLogin()}</form><button class="go alt" data-tutup>Nanti</button>`)}
 function toast(m){document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
-const tutup=()=>document.querySelector('.sheet')?.remove();
-function sheet(h){tutup();document.querySelector('.toast')?.remove();const s=document.createElement('div');s.className='sheet';s.innerHTML='<div role="dialog" aria-modal="true">'+h+'</div>';document.body.append(s);s.querySelector('input,button')?.focus()}
+const tutup=()=>{const d=document.querySelector('.sheet');if(d){d.remove();langkah()}};
+function sheet(h){tutup();document.querySelector('.toast')?.remove();const s=document.createElement('div');s.className='sheet';s.innerHTML='<div role="dialog" aria-modal="true">'+h+'</div>';document.body.append(s);s.querySelector('input,button')?.focus();langkah()}
 
-function go(v,ganti){if(!view(v))v='home';tutup();document.querySelector('.toast')?.remove();const u=ui[ui.role];if(v==='laba'&&/^(home|uh)$/.test(u.v))u.per='bulan',u.pk=bk();if(u.v!==v)history[ganti?'replaceState':'pushState']({v,U},'');u.v=v;u.semua=false;u.f=awal(v);draf();draw()}
+function go(v,ganti){if(!view(v))v='home';tutup();document.querySelector('.toast')?.remove();const u=ui[ui.role];if(v==='laba'&&/^(home|uh)$/.test(u.v))u.per='bulan',u.pk=bk();u.v=v;u.semua=false;u.f=awal(v);draf();draw()}
 /* ---------- PDF ---------- */
 const lat=s=>String(s??'').replace(/[^\x20-\x7e\xa0-\xff]/g,'').trim()||'-';
 function buatPDF(peta){const{p}=kini(),u=ui[ui.role],es=act(),h=hitung(es,months()),D=new jspdf.jsPDF(),W=210,L=16,G=[79,117,48];let y;
@@ -461,7 +461,22 @@ document.addEventListener('input',e=>{const x=e.target;if(x.dataset.qi){const f=
 document.addEventListener('change',async e=>{const x=e.target,s=x.dataset.set;if(s){ui[ui.role][s]=x.value;ui[ui.role].semua=false;return draw(1)}
  if('fotoIn'in x.dataset&&x.files[0]){const f=ui[ui.role].f,n=x.dataset.fotoIn,p=()=>ui[ui.role].f===f&&$('k-prev'+n);fotoProses++;p().textContent='Memproses foto...';try{const ck=ui[ui.role].v==='cocok';f['foto'+n]=await(ck?kecil(x.files[0],2000,2.2e6):kecil(x.files[0]));if(ck)setTimeout(()=>ui[ui.role].f===f&&bacaBuku(f));if(p())p().innerHTML=`<img src="${f['foto'+n]}" alt="Foto terpilih">`}catch{if(p()){p().textContent='Foto belum ada';$('k-err').textContent='Foto tidak terbaca. Coba foto lain.'}}finally{fotoProses--;x.value=''}}});
 addEventListener('resize',()=>db&&tren());
-addEventListener('popstate',e=>{if(document.querySelector('.sheet')){tutup();if(sesi)history.pushState({v:ui[ui.role].v,U},'');return}if(!sesi)return;if(e.state?.U&&srv.units[e.state.U])pilihUnit(e.state.U);const u=ui[ui.role];u.v=e.state?.v&&view(e.state.v)?e.state.v:'home';u.f=awal(u.v);draf();draw()});
+// Tombol kembali: naik satu tingkat (rincian, daftar, beranda), lalu keluar. Pindah menu tidak menumpuk langkah.
+let mundur=false;
+const NAIK={lunas:'jadwal',bank:'cocok'};
+function jalur(){if(!sesi||!db)return[['-','masuk']];const o=[];let r=ui.role,v=ui[r].v;
+ for(let i=0;i<8;i++){o.unshift([r,v]);if(v==='home'){if(r==='k'&&direktur()){r='d';v='uh';continue}break}v=NAIK[v]||(INDUK[v]==='laporan'?'laporan':FORM[v]&&r==='d'?'uh':'home')}
+ if(document.querySelector('.sheet'))o.push(['-','dialog']);return o}
+function langkah(){if(mundur)return;const p=jalur(),n=history.state?.p?.length||1;
+ if(p.length<n){mundur=true;history.go(p.length-n);return}
+ for(let i=n;i<p.length;i++)history.pushState({p:p.slice(0,i+1),U},'');
+ history.replaceState({p,U},'')}
+addEventListener('popstate',e=>{if(mundur){mundur=false;return langkah()}
+ const d=document.querySelector('.sheet');if(d){d.remove();return langkah()}
+ if(!sesi||!db)return;let[r,v]=e.state?.p?.at(-1)||[ui.role,'home'];if(v==='dialog')[r,v]=e.state.p.at(-2);
+ if(r==='-'||(r==='d'&&!direktur())){r=direktur()?'d':'k';v='home'}
+ if(e.state?.U&&srv.units[e.state.U])pilihUnit(e.state.U);
+ ui.role=r;const u=ui[r];u.v=view(v)?v:'home';u.f=awal(u.v);draf();document.querySelector('.toast')?.remove();draw()});
 addEventListener('online',()=>sinkron());addEventListener('offline',()=>segar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){segar();sinkron();if(Date.now()-cekVersi>6e4){cekVersi=Date.now();pendaftar?.update().catch(()=>{})}}});
 setInterval(()=>{if(!document.hidden)sinkron()},60000);
@@ -476,5 +491,5 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pasang]')&&ajak
 (async()=>{try{navigator.storage?.persist?.()}catch{}
  try{if(self.DEMO)await DEMO.siap();geser=await kv.get('geser')||0;sesi=await kv.get('sesi')||null;if(sesi){srv=await kv.get(kSrv());if(!srv?.units)sesi=null;else{await muatAntre();tolak=await kv.get(kTolak())||[];susun();ui.role=direktur()?'d':'k'}}}catch(e){console.error(e);$('app').innerHTML='<p style="padding:24px">Penyimpanan HP tidak bisa dibuka. Jangan pakai mode samaran, dan pastikan memori HP tidak penuh.</p>';return}
  if(sesi)try{const d=JSON.parse(localStorage.getItem(DRAF));if(d&&d.e===sesi.email&&Date.now()-d.t<18e5&&FORM[d.v]&&srv.units[d.u]&&(d.r==='k'||direktur())){pilihUnit(d.u);ui.role=d.r;ui[d.r].v=d.v;ui[d.r].f={...awal(d.v),...d.f}}}catch{}
- history.replaceState({v:ui[ui.role].v},'');draw();sinkron();
+ draw();sinkron();
  if('serviceWorker'in navigator&&!self.DEMO){const lama=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(lama){baru=true;pakaiVersi()}});try{pendaftar=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})}catch{}}})();
