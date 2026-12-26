@@ -1,4 +1,4 @@
-const VERSI='261226-3b57';
+const VERSI='261226-ad87';
 'use strict';
 /* ---------- alat ---------- */
 const HAD={H:'Hadir',I:'Izin',S:'Sakit'},ORG={k:'Ketua unit',p:'Pembantu kebun'};
@@ -462,18 +462,23 @@ document.addEventListener('change',async e=>{const x=e.target,s=x.dataset.set;if
  if('fotoIn'in x.dataset&&x.files[0]){const f=ui[ui.role].f,n=x.dataset.fotoIn,p=()=>ui[ui.role].f===f&&$('k-prev'+n);fotoProses++;p().textContent='Memproses foto...';try{const ck=ui[ui.role].v==='cocok';f['foto'+n]=await(ck?kecil(x.files[0],2000,2.2e6):kecil(x.files[0]));if(ck)setTimeout(()=>ui[ui.role].f===f&&bacaBuku(f));if(p())p().innerHTML=`<img src="${f['foto'+n]}" alt="Foto terpilih">`}catch{if(p()){p().textContent='Foto belum ada';$('k-err').textContent='Foto tidak terbaca. Coba foto lain.'}}finally{fotoProses--;x.value=''}}});
 addEventListener('resize',()=>db&&tren());
 // Tombol kembali: naik satu tingkat (rincian, daftar, beranda), lalu keluar. Pindah menu tidak menumpuk langkah.
-let mundur=false;
+let mundur=false,pamit=0;
 const NAIK={lunas:'jadwal',bank:'cocok'};
 function jalur(){if(!sesi||!db)return[['-','masuk']];const o=[];let r=ui.role,v=ui[r].v;
  for(let i=0;i<8;i++){o.unshift([r,v]);if(v==='home'){if(r==='k'&&direktur()){r='d';v='uh';continue}break}v=NAIK[v]||(INDUK[v]==='laporan'?'laporan':FORM[v]&&r==='d'?'uh':'home')}
- if(document.querySelector('.sheet'))o.push(['-','dialog']);return o}
-function langkah(){if(mundur)return;const p=jalur(),n=history.state?.p?.length||1;
+ if(document.querySelector('.sheet'))o.push(['-','dialog']);return[['-','keluar'],...o]}
+function batalKeluar(){if(!pamit)return;clearTimeout(pamit);pamit=0;document.querySelector('.toast')?.remove();langkah()}
+addEventListener('pointerdown',batalKeluar,true);
+function langkah(){if(mundur||pamit)return;const p=jalur(),n=history.state?.p?.length||1;
  if(p.length<n){mundur=true;history.go(p.length-n);return}
  for(let i=n;i<p.length;i++)history.pushState({p:p.slice(0,i+1),U},'');
  history.replaceState({p,U},'')}
 addEventListener('popstate',e=>{if(mundur){mundur=false;return langkah()}
  const d=document.querySelector('.sheet');if(d){d.remove();return langkah()}
- if(!sesi||!db)return;let[r,v]=e.state?.p?.at(-1)||[ui.role,'home'];if(v==='dialog')[r,v]=e.state.p.at(-2);
+ if(!sesi||!db)return;
+ if((e.state?.p?.length||1)<2){if(ui[ui.role].v!=='home'||(ui.role==='k'&&direktur())){ui.role=direktur()?'d':'k';ui[ui.role].v='home';draf();pamit=1;draw()}
+  clearTimeout(pamit);pamit=setTimeout(batalKeluar,2000);return toast('Tekan sekali lagi untuk keluar')}
+ let[r,v]=e.state.p.at(-1);if(v==='dialog')[r,v]=e.state.p.at(-2);
  if(r==='-'||(r==='d'&&!direktur())){r=direktur()?'d':'k';v='home'}
  if(e.state?.U&&srv.units[e.state.U])pilihUnit(e.state.U);
  ui.role=r;const u=ui[r];u.v=view(v)?v:'home';u.f=awal(u.v);draf();document.querySelector('.toast')?.remove();draw()});
