@@ -1,4 +1,4 @@
-const VERSI='261226-c32a';
+const VERSI='261226-6972';
 'use strict';
 /* ---------- alat ---------- */
 const HAD={H:'Hadir',I:'Izin',S:'Sakit'},ORG={k:'Ketua unit',p:'Pembantu kebun'};
@@ -46,7 +46,7 @@ const belumMulai=()=>today()<db.start+'-01';
 const months=()=>{const a=[];for(let m=db.start;m<=bk();m=addM(m,1))a.push(m);return a};
 const gaji=m=>db.aturan.reduce((a,r)=>r.mulai<=m?r:a,db.aturan[0]);
 function hitung(es,ms){let minus=0;const o={};
- for(const m of ms){const a=es.filter(e=>e.tgl.startsWith(m)),g=gaji(m),gj=g.k+g.p,jual=sum(a.filter(e=>e.t==='panen'),e=>e.nom),beban=sum(a.filter(e=>e.t==='beban'),e=>e.nom),lalu=minus,laba=jual-gj-beban,hasil=laba-lalu;
+ for(const m of ms){const a=es.filter(e=>e.tgl.startsWith(m)),g=m<ymNow()||a.length?gaji(m):{k:0,p:0},gj=g.k+g.p,jual=sum(a.filter(e=>e.t==='panen'),e=>e.nom),beban=sum(a.filter(e=>e.t==='beban'),e=>e.nom),lalu=minus,laba=jual-gj-beban,hasil=laba-lalu;
   const ketua=hasil>0?Math.round(hasil*.7):0,bum=hasil>0?hasil-ketua:0;minus=hasil<0?-hasil:0;o[m]={m,jual,gaji:gj,gk:g.k,gp:g.p,beban,lalu,laba,hasil,ketua,bum,minus}}
  return o}
 const belum=()=>sum(act(),e=>uang(U,e)[2]);
